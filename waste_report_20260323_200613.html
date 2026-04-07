@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drone Waste Surveillance Report</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;
+     color:#212121;font-size:14px;line-height:1.6}
+a{color:#1565c0;text-decoration:none}
+a:hover{text-decoration:underline}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 14px;text-align:left;border-bottom:1px solid #e0e0e0;font-size:13px}
+th{background:#37474f;color:#fff;font-size:11px;text-transform:uppercase;
+   letter-spacing:.5px;font-weight:600}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:#fafafa}
+
+/* Layout */
+.page{max-width:1200px;margin:0 auto;padding:32px 24px}
+section{margin-bottom:44px}
+
+/* Header */
+.report-header{
+  background:linear-gradient(135deg,#1a237e 0%,#283593 55%,#1565c0 100%);
+  color:#fff;padding:40px 52px}
+.report-header h1{font-size:28px;font-weight:700;letter-spacing:.3px;margin-bottom:6px}
+.report-header .subtitle{font-size:13px;opacity:.8;margin-bottom:22px}
+.report-header .meta-row{display:flex;gap:36px;flex-wrap:wrap;
+  border-top:1px solid rgba(255,255,255,.2);padding-top:18px}
+.report-header .meta-item{font-size:12px;opacity:.85}
+.report-header .meta-item b{display:block;font-size:13px;opacity:1;margin-bottom:2px}
+
+/* Emergency Alert */
+.alert-bar{background:#b71c1c;color:#fff;padding:18px 52px}
+.alert-bar .alert-title{font-size:14px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+.alert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.alert-card{background:rgba(255,255,255,.12);border-radius:5px;
+  padding:12px 14px;font-size:12.5px;border-left:3px solid rgba(255,255,255,.4)}
+.alert-card .ac-id{font-weight:700;font-size:13px;margin-bottom:4px}
+
+/* Section heading */
+h2.sh{font-size:15px;font-weight:700;color:#1a237e;
+      text-transform:uppercase;letter-spacing:.5px;
+      border-bottom:2px solid #1565c0;padding-bottom:8px;margin-bottom:20px}
+
+/* KPI cards */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.kpi{background:#fff;border-radius:8px;padding:18px 12px;text-align:center;
+     box-shadow:0 1px 5px rgba(0,0,0,.09);border-top:3px solid var(--c,#1565c0)}
+.kpi .val{font-size:30px;font-weight:800;color:var(--c,#1565c0)}
+.kpi .lbl{font-size:11px;color:#757575;margin-top:4px;
+          text-transform:uppercase;letter-spacing:.4px}
+
+/* Mission Analysis */
+.mission-box{background:#fff;border-radius:8px;padding:28px 32px;
+             box-shadow:0 1px 5px rgba(0,0,0,.08);
+             border-left:5px solid #1565c0;white-space:pre-wrap;
+             font-size:14px;line-height:1.8;color:#333}
+.mission-box .ma-section{margin-bottom:16px}
+.mission-box .ma-label{font-weight:700;color:#1a237e;font-size:13px;
+  text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.mission-meta{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:20px}
+.mission-meta .mm{background:#e8eaf6;border-radius:6px;padding:10px 16px;font-size:13px}
+.mission-meta .mm b{display:block;font-size:18px;font-weight:800;color:#1a237e}
+
+/* Bars */
+.dist-bar-wrap{background:#eeeeee;border-radius:3px;height:10px;
+               overflow:hidden;display:inline-block;width:140px;vertical-align:middle}
+.dist-bar{height:10px;border-radius:3px}
+.bar-wrap{background:#eeeeee;border-radius:3px;height:8px;
+          width:120px;overflow:hidden;display:inline-block;vertical-align:middle}
+.bar-fill{height:8px;border-radius:3px;background:#1565c0}
+
+/* Severity inline bar */
+.sev-inline{display:inline-flex;align-items:center;gap:8px}
+.sev-track{background:#eeeeee;border-radius:3px;height:6px;width:80px;overflow:hidden}
+.sev-fill{height:6px;border-radius:3px}
+
+/* Badges */
+.badge{display:inline-block;padding:2px 10px;border-radius:3px;
+       font-size:11px;font-weight:700;color:#fff;letter-spacing:.3px;
+       text-transform:uppercase;white-space:nowrap}
+.badge-clean{background:#2e7d32}
+
+/* Map */
+.map-wrap{border-radius:8px;overflow:hidden;border:1px solid #ddd;
+          box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.map-wrap iframe,.map-wrap>div{width:100%!important;height:540px!important}
+.map-note{font-size:12px;color:#757575;margin-bottom:10px}
+
+/* Cluster cards */
+.cluster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cluster-card{background:#fff;border-radius:8px;padding:16px 18px;
+              box-shadow:0 1px 5px rgba(0,0,0,.08);
+              border-left:4px solid var(--cc,#1565c0)}
+.cluster-card .cc-header{display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:8px}
+.cluster-card .cc-num{font-size:22px;font-weight:800;color:var(--cc)}
+
+/* Observation cards (new) */
+.obs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.obs-card{background:#fff;border-radius:8px;padding:18px 20px;
+          box-shadow:0 1px 5px rgba(0,0,0,.08);
+          border-top:3px solid var(--oc,#bbb);position:relative}
+.obs-card.clean-card{border-top-color:#2e7d32;opacity:.85}
+.obs-rank{position:absolute;top:12px;right:14px;
+          font-size:11px;color:#9e9e9e;font-weight:600}
+.obs-id{font-size:14px;font-weight:700;margin-bottom:2px}
+.obs-ts{font-size:11px;color:#9e9e9e;margin-bottom:10px}
+.obs-caption{background:#fafafa;border:1px solid #eeeeee;border-radius:4px;
+             padding:8px 12px;font-size:13px;color:#444;margin-bottom:8px;
+             font-style:italic}
+.obs-summary{background:#e8f4fd;border-left:3px solid #1565c0;border-radius:0 4px 4px 0;
+             padding:8px 12px;font-size:12.5px;color:#1a3a52;margin-bottom:10px}
+.obs-summary.clean-summary{background:#e8f5e9;border-left-color:#2e7d32;color:#1b4a1e}
+.tag{display:inline-block;background:#eceff1;border-radius:3px;
+     padding:2px 8px;font-size:11px;margin:2px 2px 2px 0;color:#37474f}
+.obs-loc{margin-top:10px;font-size:11px;color:#9e9e9e}
+.sev-prog-wrap{background:#eeeeee;border-radius:3px;height:5px;
+               width:100%;overflow:hidden;margin:8px 0 10px}
+.sev-prog-fill{height:5px;border-radius:3px}
+
+/* Chart */
+.chart-wrap{background:#fff;border-radius:8px;padding:20px 24px;
+            box-shadow:0 1px 5px rgba(0,0,0,.08)}
+
+/* Trend table */
+.trend-bar-wrap{background:#eeeeee;border-radius:3px;height:10px;
+                overflow:hidden;width:140px;display:inline-block;vertical-align:middle}
+.trend-bar{height:10px;border-radius:3px;background:#1565c0}
+
+/* Sev bar mono */
+.sev-bar{display:inline-block;font-family:monospace;font-size:11px;letter-spacing:1px}
+
+/* Footer */
+.report-footer{text-align:center;font-size:11px;color:#9e9e9e;
+  padding:22px;border-top:1px solid #e0e0e0;background:#fff;margin-top:36px}
+
+/* Print */
+@media print {
+  body{background:#fff;font-size:12px}
+  .report-header{background:#1a237e!important;-webkit-print-color-adjust:exact;
+                 print-color-adjust:exact;padding:22px 30px}
+  .alert-bar{background:#b71c1c!important;-webkit-print-color-adjust:exact;
+             print-color-adjust:exact}
+  .map-wrap{display:none}
+  .map-print-table{display:block!important}
+  .chart-wrap canvas{display:none}
+  .page{padding:16px}
+  .obs-grid{grid-template-columns:1fr 1fr}
+  .kpi-row{grid-template-columns:repeat(5,1fr)}
+  .cluster-grid{grid-template-columns:1fr 1fr}
+  section{margin-bottom:20px;page-break-inside:avoid}
+  .obs-card{page-break-inside:avoid}
+  .badge,.kpi,.sev-prog-fill,.dist-bar,.bar-fill,.trend-bar{
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════════════ -->
+<div class="report-header">
+  <h1>Drone Waste Surveillance Report</h1>
+  <div class="subtitle">Automated Area Monitoring — IIT Kharagpur Waste Management Analysis</div>
+  <div class="meta-row">
+    <div class="meta-item"><b>Generated</b>23 March 2026, 20:06</div>
+    <div class="meta-item"><b>Coverage Period</b>18 Mar 2026 to 23 Mar 2026</div>
+    <div class="meta-item"><b>Total Observations</b>7</div>
+    <div class="meta-item"><b>Areas with Hazards</b>6</div>
+    <div class="meta-item"><b>Clean Areas</b>1 (14%)</div>
+    
+  </div>
+</div>
+
+<!-- ══ EMERGENCY ALERT ══════════════════════════════════ -->
+
+
+<div class="page">
+
+  <!-- ══ 0. MISSION ANALYSIS ══ -->
+  
+  <section>
+    <h2 class="sh">0. Mission Analysis &amp; Operational Debrief</h2>
+    <div class="mission-meta">
+      <div class="mm"><b>7</b>Scenes analysed</div>
+      <div class="mm"><b style="color:#d32f2f">0</b>Emergency flags</div>
+      <div class="mm"><b style="color:#d32f2f">8/10</b>Max severity</div>
+      <div class="mm"><b>5.6/10</b>Avg severity</div>
+      
+      <div class="mm"><b>Plastic Bottles</b>Most common object</div>
+      
+    </div>
+    <div class="mission-box">OVERALL SITUATION
+The drone mission analysed 7 scenes across the surveillance area, covering the period 18 Mar 2026 to 23 Mar 2026. Of these, 6 scenes contain waste or hazardous material, with an average severity of 5.6/10 and a peak of 8/10 — indicating severe contamination across the monitored zones. The most frequently detected materials were Plastic Bottles (3 occurrences) and Rubble (3 occurrences). 1 scene was assessed as clean with no detectable hazards.
+
+HOTSPOTS — PRIORITY SITES
+  - img19.jpg: Severity 8/10 at [22.3147, 87.3180]. Detected: Garbage Piles, Plastic Bottles. polluted area with garbage piles and mountains of greenery.
+  - ima12.webp: Severity 8/10 at [22.3112, 87.3112]. Detected: Garbage Piles, Plastic Bottles. large pile of trash across street.
+  - img_01490.jpg: Severity 7/10 at [22.3171, 87.3156]. Detected: Plastic Bottles, Cardboard Boxes. large pile of plastic bottles and cardboard boxes scattered across field.
+  - tt.jpg: Severity 5/10 at [22.3245, 87.3002]. Detected: Rubble, Construction Site. large piles of rubble and debris near construction site.
+  - img_01217.jpg: Severity 5/10 at [22.3105, 87.3030]. Detected: Rubble, Construction Site. large pile of rubble and debris near construction site.
+  The highest-density cluster contains 2 overlapping observations centred at [22.315894, 87.316798] with a peak severity of 8/10, suggesting a persistent or recurring waste accumulation zone.
+
+RECOMMENDED ACTIONS
+  1. HIGH PRIORITY: Deploy waste collection and cleanup crews to img19.jpg, ima12.webp, img_01490.jpg (severity 7–10/10). Coordinate with municipal waste management.
+  2. MEDIUM PRIORITY: Schedule routine cleanup at tt.jpg, img_01217.jpg, img_01217.jpg (severity 4–6/10) within 48–72 hours.
+  3. Install waste collection bins and signage near the high-density cluster at [22.3159, 87.3168] to prevent recurrence.
+  4. Target plastic bottles specifically — this is the most prevalent waste type across the mission zone. Coordinate with recycling facilities.
+  5. Schedule a follow-up drone survey within 7 days after cleanup to verify remediation and update the surveillance database.</div>
+  </section>
+  
+
+  <!-- ══ 1. EXECUTIVE SUMMARY ══ -->
+  <section>
+    <h2 class="sh">1. Executive Summary</h2>
+    <div class="kpi-row">
+      <div class="kpi" style="--c:#1565c0"><div class="val">7</div><div class="lbl">Total Scans</div></div>
+      <div class="kpi" style="--c:#b71c1c"><div class="val">0</div><div class="lbl">Emergencies</div></div>
+      <div class="kpi" style="--c:#d32f2f"><div class="val">3</div><div class="lbl">High Severity</div></div>
+      <div class="kpi" style="--c:#f57c00"><div class="val">3</div><div class="lbl">Medium Severity</div></div>
+      <div class="kpi" style="--c:#2e7d32"><div class="val">1</div><div class="lbl">Clean Areas</div></div>
+      <div class="kpi" style="--c:#2e7d32"><div class="val">14%</div><div class="lbl">Clean Rate</div></div>
+      <div class="kpi" style="--c:#6a1b9a"><div class="val">5.6</div><div class="lbl">Avg Severity</div></div>
+      <div class="kpi" style="--c:#d32f2f"><div class="val">8</div><div class="lbl">Peak Severity</div></div>
+      <div class="kpi" style="--c:#37474f"><div class="val">13</div><div class="lbl">Objects Found</div></div>
+      <div class="kpi" style="--c:#37474f"><div class="val">6</div><div class="lbl">Waste Types</div></div>
+    </div>
+  </section>
+
+  <!-- ══ 2. WASTE DISTRIBUTION ══ -->
+  <section>
+    <h2 class="sh">2. Waste Distribution</h2>
+    <table>
+      <thead>
+        <tr><th>Severity Level</th><th>Observations</th><th>% of Total</th><th>Distribution</th></tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td><span class="badge" style="background:#388e3c">Low</span></td>
+          <td><b>1</b></td>
+          <td>14.0%</td>
+          <td>
+            <div class="dist-bar-wrap">
+              <div class="dist-bar" style="width:14.0%;background:#388e3c"></div>
+            </div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="badge" style="background:#f57c00">Medium</span></td>
+          <td><b>3</b></td>
+          <td>43.0%</td>
+          <td>
+            <div class="dist-bar-wrap">
+              <div class="dist-bar" style="width:43.0%;background:#f57c00"></div>
+            </div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="badge" style="background:#d32f2f">High</span></td>
+          <td><b>3</b></td>
+          <td>43.0%</td>
+          <td>
+            <div class="dist-bar-wrap">
+              <div class="dist-bar" style="width:43.0%;background:#d32f2f"></div>
+            </div>
+          </td>
+        </tr>
+        
+        
+      </tbody>
+    </table>
+    
+    <br>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Detected Object / Waste Type</th><th>Count</th><th>Frequency</th><th>Share</th></tr>
+      </thead>
+      <tbody>
+        
+        
+        <tr>
+          <td>1</td>
+          <td><b>Plastic Bottles</b></td>
+          <td>3</td>
+          <td>
+            <div class="bar-wrap"><div class="bar-fill" style="width:100.0%"></div></div>
+          </td>
+          <td>23.0%</td>
+        </tr>
+        
+        <tr>
+          <td>2</td>
+          <td><b>Rubble</b></td>
+          <td>3</td>
+          <td>
+            <div class="bar-wrap"><div class="bar-fill" style="width:100.0%"></div></div>
+          </td>
+          <td>23.0%</td>
+        </tr>
+        
+        <tr>
+          <td>3</td>
+          <td><b>Construction Site</b></td>
+          <td>3</td>
+          <td>
+            <div class="bar-wrap"><div class="bar-fill" style="width:100.0%"></div></div>
+          </td>
+          <td>23.0%</td>
+        </tr>
+        
+        <tr>
+          <td>4</td>
+          <td><b>Garbage Piles</b></td>
+          <td>2</td>
+          <td>
+            <div class="bar-wrap"><div class="bar-fill" style="width:67.0%"></div></div>
+          </td>
+          <td>15.0%</td>
+        </tr>
+        
+        <tr>
+          <td>5</td>
+          <td><b>Trash Piles</b></td>
+          <td>1</td>
+          <td>
+            <div class="bar-wrap"><div class="bar-fill" style="width:33.0%"></div></div>
+          </td>
+          <td>8.0%</td>
+        </tr>
+        
+        <tr>
+          <td>6</td>
+          <td><b>Cardboard Boxes</b></td>
+          <td>1</td>
+          <td>
+            <div class="bar-wrap"><div class="bar-fill" style="width:33.0%"></div></div>
+          </td>
+          <td>8.0%</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+  </section>
+
+  <!-- ══ 3. SEVERITY TIMELINE CHART ══ -->
+  
+  <section>
+    <h2 class="sh">3. Severity Timeline</h2>
+    <div class="chart-wrap">
+      <canvas id="timelineChart" height="90"></canvas>
+    </div>
+    <script>
+    (function(){
+      const labels = ["03-18 10:16", "03-18 10:26", "03-18 10:32", "03-18 10:36", "03-18 10:41", "03-23 18:30", "03-23 18:43"];
+      const scores = [8, 8, 1, 7, 5, 5, 5];
+      const colors = ["#d32f2f", "#d32f2f", "#388e3c", "#d32f2f", "#f57c00", "#f57c00", "#f57c00"];
+      new Chart(document.getElementById('timelineChart'), {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Severity Score',
+            data: scores,
+            backgroundColor: colors,
+            borderColor: colors,
+            borderWidth: 1,
+            borderRadius: 3,
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => labels[items[0].dataIndex],
+                label: (item) => `Severity: ${item.raw}/10`
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 0, max: 10,
+              title: { display: true, text: 'Severity Score (0–10)' },
+              ticks: { stepSize: 2 },
+              grid: { color: 'rgba(0,0,0,0.05)' }
+            },
+            x: {
+              ticks: { font: { size: 10 }, maxRotation: 45 },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    })();
+    </script>
+  </section>
+  
+
+  <!-- ══ 4. WASTE HOTSPOT MAP ══ -->
+  <section>
+    <h2 class="sh">4. Waste Hotspot Map</h2>
+    <p class="map-note">
+      Toggle layers using the control in the top-right corner.
+      Click any marker for full observation details including summary and Google Maps link.
+    </p>
+    <div class="map-wrap"><div style="width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:60%;"><span style="color:#565656">Make this Notebook Trusted to load map: File -> Trust Notebook</span><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    
+    &lt;meta http-equiv=&quot;content-type&quot; content=&quot;text/html; charset=UTF-8&quot; /&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://code.jquery.com/jquery-3.7.1.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css&quot;/&gt;
+    
+            &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
+            &lt;style&gt;
+                #map_64c5d717e67f54f443544e99953c761a {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            &lt;/style&gt;
+
+            &lt;style&gt;html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            &lt;/style&gt;
+
+            &lt;style&gt;#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            &lt;/style&gt;
+
+            &lt;script&gt;
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            &lt;/script&gt;
+
+        
+&lt;/head&gt;
+&lt;body&gt;
+    
+    
+    &lt;div style=&quot;position:fixed;bottom:28px;right:28px;z-index:9999;
+                background:#fff;border:1px solid #ddd;border-radius:6px;
+                padding:12px 16px;font-family:&#x27;Segoe UI&#x27;,Arial;font-size:12px;
+                box-shadow:0 2px 8px rgba(0,0,0,.12)&quot;&gt;
+      &lt;div style=&quot;font-weight:700;margin-bottom:8px;font-size:13px&quot;&gt;Severity Scale&lt;/div&gt;
+      &lt;div&gt;&lt;span style=&quot;color:#2e7d32&quot;&gt;&amp;#9679;&lt;/span&gt; Clean / Low (0–3)&lt;/div&gt;
+      &lt;div&gt;&lt;span style=&quot;color:#f57c00&quot;&gt;&amp;#9679;&lt;/span&gt; Medium (4–6)&lt;/div&gt;
+      &lt;div&gt;&lt;span style=&quot;color:#d32f2f&quot;&gt;&amp;#9679;&lt;/span&gt; High (7–9)&lt;/div&gt;
+      &lt;div&gt;&lt;span style=&quot;color:#6a0000&quot;&gt;&amp;#9679;&lt;/span&gt; Critical (10)&lt;/div&gt;
+      &lt;div&gt;&lt;span style=&quot;color:#b71c1c&quot;&gt;&amp;#9679;&lt;/span&gt; Emergency&lt;/div&gt;
+    &lt;/div&gt;
+    
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_64c5d717e67f54f443544e99953c761a&quot; &gt;&lt;/div&gt;
+        
+&lt;/body&gt;
+&lt;script&gt;
+    
+    
+            var map_64c5d717e67f54f443544e99953c761a = L.map(
+                &quot;map_64c5d717e67f54f443544e99953c761a&quot;,
+                {
+                    center: [22.31829242857143, 87.31039471428572],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  &quot;zoom&quot;: 15,
+  &quot;zoomControl&quot;: true,
+  &quot;preferCanvas&quot;: false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_014fe1778885107e751eae90a40e1257 = L.tileLayer(
+                &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
+                {
+  &quot;minZoom&quot;: 0,
+  &quot;maxZoom&quot;: 19,
+  &quot;maxNativeZoom&quot;: 19,
+  &quot;noWrap&quot;: false,
+  &quot;attribution&quot;: &quot;\u0026copy; \u003ca href=\&quot;https://www.openstreetmap.org/copyright\&quot;\u003eOpenStreetMap\u003c/a\u003e contributors&quot;,
+  &quot;subdomains&quot;: &quot;abc&quot;,
+  &quot;detectRetina&quot;: false,
+  &quot;tms&quot;: false,
+  &quot;opacity&quot;: 1,
+}
+
+            );
+        
+    
+            tile_layer_014fe1778885107e751eae90a40e1257.addTo(map_64c5d717e67f54f443544e99953c761a);
+        
+    
+            var feature_group_822e91faf09190609ea028b3b7daeaf8 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_d1f278a8d55ee64811bcdc5468f2a1d6 = L.circle(
+                [22.314683, 87.317991],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#d32f2f&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#d32f2f&quot;, &quot;fillOpacity&quot;: 0.25, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 240, &quot;stroke&quot;: true, &quot;weight&quot;: 0}
+            ).addTo(feature_group_822e91faf09190609ea028b3b7daeaf8);
+        
+    
+            var circle_e70ef8b0668f2f4c46bd2b647a10ddce = L.circle(
+                [22.311246, 87.311154],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#d32f2f&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#d32f2f&quot;, &quot;fillOpacity&quot;: 0.25, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 240, &quot;stroke&quot;: true, &quot;weight&quot;: 0}
+            ).addTo(feature_group_822e91faf09190609ea028b3b7daeaf8);
+        
+    
+            var circle_d74cd727af2582bfe760c03a4814e7fb = L.circle(
+                [22.322208, 87.304257],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#388e3c&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#388e3c&quot;, &quot;fillOpacity&quot;: 0.08, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 100, &quot;stroke&quot;: true, &quot;weight&quot;: 0}
+            ).addTo(feature_group_822e91faf09190609ea028b3b7daeaf8);
+        
+    
+            var circle_5a18eb1a51612beb20db08e66feb8dd5 = L.circle(
+                [22.317106, 87.315604],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#d32f2f&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#d32f2f&quot;, &quot;fillOpacity&quot;: 0.22500000000000003, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 220, &quot;stroke&quot;: true, &quot;weight&quot;: 0}
+            ).addTo(feature_group_822e91faf09190609ea028b3b7daeaf8);
+        
+    
+            var circle_9ce716e7a67535faaa4ada10a8e0fa0d = L.circle(
+                [22.324507, 87.30019],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#f57c00&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#f57c00&quot;, &quot;fillOpacity&quot;: 0.175, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 180, &quot;stroke&quot;: true, &quot;weight&quot;: 0}
+            ).addTo(feature_group_822e91faf09190609ea028b3b7daeaf8);
+        
+    
+            var circle_15916d875ff6fd1fc1cfd5ee3b8032bd = L.circle(
+                [22.310456, 87.303024],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#f57c00&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#f57c00&quot;, &quot;fillOpacity&quot;: 0.175, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 180, &quot;stroke&quot;: true, &quot;weight&quot;: 0}
+            ).addTo(feature_group_822e91faf09190609ea028b3b7daeaf8);
+        
+    
+            var circle_7975bad09ddeb7b488bb363116bbadf2 = L.circle(
+                [22.327841, 87.320543],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#f57c00&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#f57c00&quot;, &quot;fillOpacity&quot;: 0.175, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 180, &quot;stroke&quot;: true, &quot;weight&quot;: 0}
+            ).addTo(feature_group_822e91faf09190609ea028b3b7daeaf8);
+        
+    
+            feature_group_822e91faf09190609ea028b3b7daeaf8.addTo(map_64c5d717e67f54f443544e99953c761a);
+        
+    
+            var feature_group_727f6c9c0b5e616d3c8716ea5cc26283 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_e7bae7a8d7a0f4d6fbc43ebfecf72c77 = L.circleMarker(
+                [22.314683, 87.317991],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#d32f2f&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#d32f2f&quot;, &quot;fillOpacity&quot;: 0.85, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 9, &quot;stroke&quot;: true, &quot;weight&quot;: 2}
+            ).addTo(feature_group_727f6c9c0b5e616d3c8716ea5cc26283);
+        
+    
+        var popup_a5ecd20c3ef0ab662848fa0bddaa9157 = L.popup({
+  &quot;maxWidth&quot;: 300,
+});
+
+        
+            
+                var html_43a77faf9c10cfda064e7d4110fec111 = $(`&lt;div id=&quot;html_43a77faf9c10cfda064e7d4110fec111&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;         &lt;div style=&quot;font-family:&#x27;Segoe UI&#x27;,Arial;min-width:240px;font-size:13px;line-height:1.7&quot;&gt;           &lt;div style=&quot;font-size:13px;font-weight:700;border-bottom:1px solid #eee;                       padding-bottom:5px;margin-bottom:8px&quot;&gt;img19.jpg&lt;/div&gt;                      &lt;div style=&quot;color:#d32f2f;font-weight:600;margin-bottom:4px&quot;&gt;             High — Severity 8/10           &lt;/div&gt;           &lt;div style=&quot;font-family:monospace;color:#d32f2f;                       letter-spacing:2px;margin-bottom:8px&quot;&gt;■■■■■■■■□□&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Caption:&lt;/b&gt; polluted area with garbage piles and mountains of greenery&lt;/div&gt;           &lt;div style=&#x27;margin-bottom:4px;font-style:italic;color:#555;font-size:12px&#x27;&gt;drone observation: polluted industrial site with mountains of waste and piles of garbage....&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Timestamp:&lt;/b&gt; 18 Mar 2026, 10:16&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Coordinates:&lt;/b&gt; 22.314683, 87.317991&lt;/div&gt;           &lt;div style=&quot;margin-bottom:8px&quot;&gt;&lt;b&gt;Detected:&lt;/b&gt; Garbage Piles, Plastic Bottles&lt;/div&gt;           &lt;a href=&quot;https://www.google.com/maps?q=22.314683,87.317991&quot; target=&quot;_blank&quot;              style=&quot;font-size:12px;color:#1565c0;text-decoration:none&quot;&gt;             View on Google Maps &amp;rarr;           &lt;/a&gt;         &lt;/div&gt;&lt;/div&gt;`)[0];
+                popup_a5ecd20c3ef0ab662848fa0bddaa9157.setContent(html_43a77faf9c10cfda064e7d4110fec111);
+            
+        
+
+        circle_marker_e7bae7a8d7a0f4d6fbc43ebfecf72c77.bindPopup(popup_a5ecd20c3ef0ab662848fa0bddaa9157)
+        ;
+
+        
+    
+    
+            circle_marker_e7bae7a8d7a0f4d6fbc43ebfecf72c77.bindTooltip(
+                `&lt;div&gt;
+                     img19.jpg  |  High  |  Score: 8
+                 &lt;/div&gt;`,
+                {
+  &quot;sticky&quot;: true,
+}
+            );
+        
+    
+            var circle_marker_5d2b74a14045296ecab736c436e0fd24 = L.circleMarker(
+                [22.311246, 87.311154],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#d32f2f&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#d32f2f&quot;, &quot;fillOpacity&quot;: 0.85, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 9, &quot;stroke&quot;: true, &quot;weight&quot;: 2}
+            ).addTo(feature_group_727f6c9c0b5e616d3c8716ea5cc26283);
+        
+    
+        var popup_f6722b6dab4dea52926cdb99ca13bf54 = L.popup({
+  &quot;maxWidth&quot;: 300,
+});
+
+        
+            
+                var html_3ac2ee38a656c85e7809180257822edf = $(`&lt;div id=&quot;html_3ac2ee38a656c85e7809180257822edf&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;         &lt;div style=&quot;font-family:&#x27;Segoe UI&#x27;,Arial;min-width:240px;font-size:13px;line-height:1.7&quot;&gt;           &lt;div style=&quot;font-size:13px;font-weight:700;border-bottom:1px solid #eee;                       padding-bottom:5px;margin-bottom:8px&quot;&gt;ima12.webp&lt;/div&gt;                      &lt;div style=&quot;color:#d32f2f;font-weight:600;margin-bottom:4px&quot;&gt;             High — Severity 8/10           &lt;/div&gt;           &lt;div style=&quot;font-family:monospace;color:#d32f2f;                       letter-spacing:2px;margin-bottom:8px&quot;&gt;■■■■■■■■□□&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Caption:&lt;/b&gt; large pile of trash across street&lt;/div&gt;           &lt;div style=&#x27;margin-bottom:4px;font-style:italic;color:#555;font-size:12px&#x27;&gt;large pile of trash including plastic bags and cardboard boxes scattered across street near construction site...&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Timestamp:&lt;/b&gt; 18 Mar 2026, 10:26&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Coordinates:&lt;/b&gt; 22.311246, 87.311154&lt;/div&gt;           &lt;div style=&quot;margin-bottom:8px&quot;&gt;&lt;b&gt;Detected:&lt;/b&gt; Garbage Piles, Plastic Bottles&lt;/div&gt;           &lt;a href=&quot;https://www.google.com/maps?q=22.311246,87.311154&quot; target=&quot;_blank&quot;              style=&quot;font-size:12px;color:#1565c0;text-decoration:none&quot;&gt;             View on Google Maps &amp;rarr;           &lt;/a&gt;         &lt;/div&gt;&lt;/div&gt;`)[0];
+                popup_f6722b6dab4dea52926cdb99ca13bf54.setContent(html_3ac2ee38a656c85e7809180257822edf);
+            
+        
+
+        circle_marker_5d2b74a14045296ecab736c436e0fd24.bindPopup(popup_f6722b6dab4dea52926cdb99ca13bf54)
+        ;
+
+        
+    
+    
+            circle_marker_5d2b74a14045296ecab736c436e0fd24.bindTooltip(
+                `&lt;div&gt;
+                     ima12.webp  |  High  |  Score: 8
+                 &lt;/div&gt;`,
+                {
+  &quot;sticky&quot;: true,
+}
+            );
+        
+    
+            var circle_marker_7e211d3856cd970b65240e704799c98e = L.circleMarker(
+                [22.322208, 87.304257],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#388e3c&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#388e3c&quot;, &quot;fillOpacity&quot;: 0.85, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 7, &quot;stroke&quot;: true, &quot;weight&quot;: 2}
+            ).addTo(feature_group_727f6c9c0b5e616d3c8716ea5cc26283);
+        
+    
+        var popup_4a163083cc664de31dd34ca332548506 = L.popup({
+  &quot;maxWidth&quot;: 300,
+});
+
+        
+            
+                var html_a520f154684b44ea3492ca207f97b7fc = $(`&lt;div id=&quot;html_a520f154684b44ea3492ca207f97b7fc&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;         &lt;div style=&quot;font-family:&#x27;Segoe UI&#x27;,Arial;min-width:240px;font-size:13px;line-height:1.7&quot;&gt;           &lt;div style=&quot;font-size:13px;font-weight:700;border-bottom:1px solid #eee;                       padding-bottom:5px;margin-bottom:8px&quot;&gt;tr.jpg&lt;/div&gt;           &lt;span style=&#x27;color:#2e7d32;font-size:11px&#x27;&gt;[Clean frame]&lt;/span&gt;&lt;br&gt;           &lt;div style=&quot;color:#388e3c;font-weight:600;margin-bottom:4px&quot;&gt;             Low — Severity 1/10           &lt;/div&gt;           &lt;div style=&quot;font-family:monospace;color:#388e3c;                       letter-spacing:2px;margin-bottom:8px&quot;&gt;■□□□□□□□□□&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Caption:&lt;/b&gt; forest surrounded by greenery&lt;/div&gt;           &lt;div style=&#x27;margin-bottom:4px;font-style:italic;color:#555;font-size:12px&#x27;&gt;large piles of trash including plastic bags and cardboard boxes are scattered across the forested area near construction...&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Timestamp:&lt;/b&gt; 18 Mar 2026, 10:32&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Coordinates:&lt;/b&gt; 22.322208, 87.304257&lt;/div&gt;           &lt;div style=&quot;margin-bottom:8px&quot;&gt;&lt;b&gt;Detected:&lt;/b&gt; Trash Piles&lt;/div&gt;           &lt;a href=&quot;https://www.google.com/maps?q=22.322208,87.304257&quot; target=&quot;_blank&quot;              style=&quot;font-size:12px;color:#1565c0;text-decoration:none&quot;&gt;             View on Google Maps &amp;rarr;           &lt;/a&gt;         &lt;/div&gt;&lt;/div&gt;`)[0];
+                popup_4a163083cc664de31dd34ca332548506.setContent(html_a520f154684b44ea3492ca207f97b7fc);
+            
+        
+
+        circle_marker_7e211d3856cd970b65240e704799c98e.bindPopup(popup_4a163083cc664de31dd34ca332548506)
+        ;
+
+        
+    
+    
+            circle_marker_7e211d3856cd970b65240e704799c98e.bindTooltip(
+                `&lt;div&gt;
+                     tr.jpg  |  Low  |  Score: 1
+                 &lt;/div&gt;`,
+                {
+  &quot;sticky&quot;: true,
+}
+            );
+        
+    
+            var circle_marker_da19672d523181a6354e8232b88c6eca = L.circleMarker(
+                [22.317106, 87.315604],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#d32f2f&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#d32f2f&quot;, &quot;fillOpacity&quot;: 0.85, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 9, &quot;stroke&quot;: true, &quot;weight&quot;: 2}
+            ).addTo(feature_group_727f6c9c0b5e616d3c8716ea5cc26283);
+        
+    
+        var popup_103794c152b058d8e84e0b147fd9de0d = L.popup({
+  &quot;maxWidth&quot;: 300,
+});
+
+        
+            
+                var html_0e4bf59d325ef7f5d126e16f70ac1493 = $(`&lt;div id=&quot;html_0e4bf59d325ef7f5d126e16f70ac1493&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;         &lt;div style=&quot;font-family:&#x27;Segoe UI&#x27;,Arial;min-width:240px;font-size:13px;line-height:1.7&quot;&gt;           &lt;div style=&quot;font-size:13px;font-weight:700;border-bottom:1px solid #eee;                       padding-bottom:5px;margin-bottom:8px&quot;&gt;img_01490.jpg&lt;/div&gt;                      &lt;div style=&quot;color:#d32f2f;font-weight:600;margin-bottom:4px&quot;&gt;             High — Severity 7/10           &lt;/div&gt;           &lt;div style=&quot;font-family:monospace;color:#d32f2f;                       letter-spacing:2px;margin-bottom:8px&quot;&gt;■■■■■■■□□□&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Caption:&lt;/b&gt; large pile of plastic bottles and cardboard boxes scattered across field&lt;/div&gt;           &lt;div style=&#x27;margin-bottom:4px;font-style:italic;color:#555;font-size:12px&#x27;&gt;an aerial view of a green field with scattered debris and waste materials including plastic bottles, surrounded by simil...&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Timestamp:&lt;/b&gt; 18 Mar 2026, 10:36&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Coordinates:&lt;/b&gt; 22.317106, 87.315604&lt;/div&gt;           &lt;div style=&quot;margin-bottom:8px&quot;&gt;&lt;b&gt;Detected:&lt;/b&gt; Plastic Bottles, Cardboard Boxes&lt;/div&gt;           &lt;a href=&quot;https://www.google.com/maps?q=22.317106,87.315604&quot; target=&quot;_blank&quot;              style=&quot;font-size:12px;color:#1565c0;text-decoration:none&quot;&gt;             View on Google Maps &amp;rarr;           &lt;/a&gt;         &lt;/div&gt;&lt;/div&gt;`)[0];
+                popup_103794c152b058d8e84e0b147fd9de0d.setContent(html_0e4bf59d325ef7f5d126e16f70ac1493);
+            
+        
+
+        circle_marker_da19672d523181a6354e8232b88c6eca.bindPopup(popup_103794c152b058d8e84e0b147fd9de0d)
+        ;
+
+        
+    
+    
+            circle_marker_da19672d523181a6354e8232b88c6eca.bindTooltip(
+                `&lt;div&gt;
+                     img_01490.jpg  |  High  |  Score: 7
+                 &lt;/div&gt;`,
+                {
+  &quot;sticky&quot;: true,
+}
+            );
+        
+    
+            var circle_marker_3b60b3abdeb60a915f5ae2f31a985b7b = L.circleMarker(
+                [22.324507, 87.30019],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#f57c00&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#f57c00&quot;, &quot;fillOpacity&quot;: 0.85, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 8, &quot;stroke&quot;: true, &quot;weight&quot;: 2}
+            ).addTo(feature_group_727f6c9c0b5e616d3c8716ea5cc26283);
+        
+    
+        var popup_98dea44cb17aa1bb1f0321e3b075a429 = L.popup({
+  &quot;maxWidth&quot;: 300,
+});
+
+        
+            
+                var html_45749899f1fd0937c0051f806da1f5c4 = $(`&lt;div id=&quot;html_45749899f1fd0937c0051f806da1f5c4&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;         &lt;div style=&quot;font-family:&#x27;Segoe UI&#x27;,Arial;min-width:240px;font-size:13px;line-height:1.7&quot;&gt;           &lt;div style=&quot;font-size:13px;font-weight:700;border-bottom:1px solid #eee;                       padding-bottom:5px;margin-bottom:8px&quot;&gt;tt.jpg&lt;/div&gt;                      &lt;div style=&quot;color:#f57c00;font-weight:600;margin-bottom:4px&quot;&gt;             Medium — Severity 5/10           &lt;/div&gt;           &lt;div style=&quot;font-family:monospace;color:#f57c00;                       letter-spacing:2px;margin-bottom:8px&quot;&gt;■■■■■□□□□□&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Caption:&lt;/b&gt; large piles of rubble and debris near construction site&lt;/div&gt;           &lt;div style=&#x27;margin-bottom:4px;font-style:italic;color:#555;font-size:12px&#x27;&gt;large piles of rubble and debris scattered across the construction site near riverbanks....&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Timestamp:&lt;/b&gt; 18 Mar 2026, 10:41&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Coordinates:&lt;/b&gt; 22.324507, 87.300190&lt;/div&gt;           &lt;div style=&quot;margin-bottom:8px&quot;&gt;&lt;b&gt;Detected:&lt;/b&gt; Rubble, Construction Site&lt;/div&gt;           &lt;a href=&quot;https://www.google.com/maps?q=22.324507,87.30019&quot; target=&quot;_blank&quot;              style=&quot;font-size:12px;color:#1565c0;text-decoration:none&quot;&gt;             View on Google Maps &amp;rarr;           &lt;/a&gt;         &lt;/div&gt;&lt;/div&gt;`)[0];
+                popup_98dea44cb17aa1bb1f0321e3b075a429.setContent(html_45749899f1fd0937c0051f806da1f5c4);
+            
+        
+
+        circle_marker_3b60b3abdeb60a915f5ae2f31a985b7b.bindPopup(popup_98dea44cb17aa1bb1f0321e3b075a429)
+        ;
+
+        
+    
+    
+            circle_marker_3b60b3abdeb60a915f5ae2f31a985b7b.bindTooltip(
+                `&lt;div&gt;
+                     tt.jpg  |  Medium  |  Score: 5
+                 &lt;/div&gt;`,
+                {
+  &quot;sticky&quot;: true,
+}
+            );
+        
+    
+            var circle_marker_9ac229b01ee341b7ce4ec030c1d327ed = L.circleMarker(
+                [22.310456, 87.303024],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#f57c00&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#f57c00&quot;, &quot;fillOpacity&quot;: 0.85, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 8, &quot;stroke&quot;: true, &quot;weight&quot;: 2}
+            ).addTo(feature_group_727f6c9c0b5e616d3c8716ea5cc26283);
+        
+    
+        var popup_1ccfc3466e056619c54ef037e0dd7110 = L.popup({
+  &quot;maxWidth&quot;: 300,
+});
+
+        
+            
+                var html_3fab1afc5157939b95ba5755539e3800 = $(`&lt;div id=&quot;html_3fab1afc5157939b95ba5755539e3800&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;         &lt;div style=&quot;font-family:&#x27;Segoe UI&#x27;,Arial;min-width:240px;font-size:13px;line-height:1.7&quot;&gt;           &lt;div style=&quot;font-size:13px;font-weight:700;border-bottom:1px solid #eee;                       padding-bottom:5px;margin-bottom:8px&quot;&gt;img_01217.jpg&lt;/div&gt;                      &lt;div style=&quot;color:#f57c00;font-weight:600;margin-bottom:4px&quot;&gt;             Medium — Severity 5/10           &lt;/div&gt;           &lt;div style=&quot;font-family:monospace;color:#f57c00;                       letter-spacing:2px;margin-bottom:8px&quot;&gt;■■■■■□□□□□&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Caption:&lt;/b&gt; large pile of rubble and debris near construction site&lt;/div&gt;           &lt;div style=&#x27;margin-bottom:4px;font-style:italic;color:#555;font-size:12px&#x27;&gt;large piles of rubble and debris scattered across the construction site near greenery....&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Timestamp:&lt;/b&gt; 23 Mar 2026, 18:30&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Coordinates:&lt;/b&gt; 22.310456, 87.303024&lt;/div&gt;           &lt;div style=&quot;margin-bottom:8px&quot;&gt;&lt;b&gt;Detected:&lt;/b&gt; Rubble, Construction Site&lt;/div&gt;           &lt;a href=&quot;https://www.google.com/maps?q=22.310456,87.303024&quot; target=&quot;_blank&quot;              style=&quot;font-size:12px;color:#1565c0;text-decoration:none&quot;&gt;             View on Google Maps &amp;rarr;           &lt;/a&gt;         &lt;/div&gt;&lt;/div&gt;`)[0];
+                popup_1ccfc3466e056619c54ef037e0dd7110.setContent(html_3fab1afc5157939b95ba5755539e3800);
+            
+        
+
+        circle_marker_9ac229b01ee341b7ce4ec030c1d327ed.bindPopup(popup_1ccfc3466e056619c54ef037e0dd7110)
+        ;
+
+        
+    
+    
+            circle_marker_9ac229b01ee341b7ce4ec030c1d327ed.bindTooltip(
+                `&lt;div&gt;
+                     img_01217.jpg  |  Medium  |  Score: 5
+                 &lt;/div&gt;`,
+                {
+  &quot;sticky&quot;: true,
+}
+            );
+        
+    
+            var circle_marker_c14bf0f89a9c6c5ca24ebdc2814e8ac0 = L.circleMarker(
+                [22.327841, 87.320543],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#f57c00&quot;, &quot;dashArray&quot;: null, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#f57c00&quot;, &quot;fillOpacity&quot;: 0.85, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 8, &quot;stroke&quot;: true, &quot;weight&quot;: 2}
+            ).addTo(feature_group_727f6c9c0b5e616d3c8716ea5cc26283);
+        
+    
+        var popup_7b5879e30de9cbac7d4042b9ba584249 = L.popup({
+  &quot;maxWidth&quot;: 300,
+});
+
+        
+            
+                var html_dc93738dc16e6a2a00df0bfdce265e6b = $(`&lt;div id=&quot;html_dc93738dc16e6a2a00df0bfdce265e6b&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;         &lt;div style=&quot;font-family:&#x27;Segoe UI&#x27;,Arial;min-width:240px;font-size:13px;line-height:1.7&quot;&gt;           &lt;div style=&quot;font-size:13px;font-weight:700;border-bottom:1px solid #eee;                       padding-bottom:5px;margin-bottom:8px&quot;&gt;img_01217.jpg&lt;/div&gt;                      &lt;div style=&quot;color:#f57c00;font-weight:600;margin-bottom:4px&quot;&gt;             Medium — Severity 5/10           &lt;/div&gt;           &lt;div style=&quot;font-family:monospace;color:#f57c00;                       letter-spacing:2px;margin-bottom:8px&quot;&gt;■■■■■□□□□□&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Caption:&lt;/b&gt; large pile of rubble and debris near construction site&lt;/div&gt;           &lt;div style=&#x27;margin-bottom:4px;font-style:italic;color:#555;font-size:12px&#x27;&gt;an aerial view of a construction site with large piles of rubble and debris scattered across the ground, surrounded by g...&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Timestamp:&lt;/b&gt; 23 Mar 2026, 18:43&lt;/div&gt;           &lt;div style=&quot;margin-bottom:4px&quot;&gt;&lt;b&gt;Coordinates:&lt;/b&gt; 22.327841, 87.320543&lt;/div&gt;           &lt;div style=&quot;margin-bottom:8px&quot;&gt;&lt;b&gt;Detected:&lt;/b&gt; Rubble, Construction Site&lt;/div&gt;           &lt;a href=&quot;https://www.google.com/maps?q=22.327841,87.320543&quot; target=&quot;_blank&quot;              style=&quot;font-size:12px;color:#1565c0;text-decoration:none&quot;&gt;             View on Google Maps &amp;rarr;           &lt;/a&gt;         &lt;/div&gt;&lt;/div&gt;`)[0];
+                popup_7b5879e30de9cbac7d4042b9ba584249.setContent(html_dc93738dc16e6a2a00df0bfdce265e6b);
+            
+        
+
+        circle_marker_c14bf0f89a9c6c5ca24ebdc2814e8ac0.bindPopup(popup_7b5879e30de9cbac7d4042b9ba584249)
+        ;
+
+        
+    
+    
+            circle_marker_c14bf0f89a9c6c5ca24ebdc2814e8ac0.bindTooltip(
+                `&lt;div&gt;
+                     img_01217.jpg  |  Medium  |  Score: 5
+                 &lt;/div&gt;`,
+                {
+  &quot;sticky&quot;: true,
+}
+            );
+        
+    
+            feature_group_727f6c9c0b5e616d3c8716ea5cc26283.addTo(map_64c5d717e67f54f443544e99953c761a);
+        
+    
+            var feature_group_f316b8a4b91db13666f49568083aba95 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_3046836a36264a28f3f99ac035bfea10 = L.circle(
+                [22.315894, 87.316798],
+                {&quot;bubblingMouseEvents&quot;: true, &quot;color&quot;: &quot;#d32f2f&quot;, &quot;dashArray&quot;: &quot;6 4&quot;, &quot;dashOffset&quot;: null, &quot;fill&quot;: true, &quot;fillColor&quot;: &quot;#d32f2f&quot;, &quot;fillOpacity&quot;: 0.07, &quot;fillRule&quot;: &quot;evenodd&quot;, &quot;lineCap&quot;: &quot;round&quot;, &quot;lineJoin&quot;: &quot;round&quot;, &quot;opacity&quot;: 1.0, &quot;radius&quot;: 400.0, &quot;stroke&quot;: true, &quot;weight&quot;: 1.5}
+            ).addTo(feature_group_f316b8a4b91db13666f49568083aba95);
+        
+    
+            circle_3046836a36264a28f3f99ac035bfea10.bindTooltip(
+                `&lt;div&gt;
+                     Cluster: 2 points | Max sev 8 | Avg 7.5
+                 &lt;/div&gt;`,
+                {
+  &quot;sticky&quot;: true,
+}
+            );
+        
+    
+            var layer_control_56a4f957f08d6744a4bb5bd4ab9db434_layers = {
+                base_layers : {
+                    &quot;openstreetmap&quot; : tile_layer_014fe1778885107e751eae90a40e1257,
+                },
+                overlays :  {
+                    &quot;Waste Intensity&quot; : feature_group_822e91faf09190609ea028b3b7daeaf8,
+                    &quot;Observation Points&quot; : feature_group_727f6c9c0b5e616d3c8716ea5cc26283,
+                    &quot;Hotspot Clusters&quot; : feature_group_f316b8a4b91db13666f49568083aba95,
+                },
+            };
+            let layer_control_56a4f957f08d6744a4bb5bd4ab9db434 = L.control.layers(
+                layer_control_56a4f957f08d6744a4bb5bd4ab9db434_layers.base_layers,
+                layer_control_56a4f957f08d6744a4bb5bd4ab9db434_layers.overlays,
+                {
+  &quot;position&quot;: &quot;topright&quot;,
+  &quot;collapsed&quot;: false,
+  &quot;autoZIndex&quot;: true,
+}
+            ).addTo(map_64c5d717e67f54f443544e99953c761a);
+
+        
+&lt;/script&gt;
+&lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div></div>
+    <div class="map-print-table" style="display:none">
+      <p style="font-size:12px;color:#555;margin-bottom:10px">Interactive map not available in PDF. GPS coordinates below.</p>
+      <table>
+        <thead><tr><th>ID</th><th>Severity</th><th>Classification</th><th>Latitude</th><th>Longitude</th></tr></thead>
+        <tbody>
+          
+          <tr>
+            <td>img19.jpg</td>
+            <td><b style="color:#d32f2f">8/10</b></td>
+            <td><span class="badge" style="background:#d32f2f">High</span></td>
+            <td>22.314683</td><td>87.317991</td>
+          </tr>
+          
+          <tr>
+            <td>ima12.webp</td>
+            <td><b style="color:#d32f2f">8/10</b></td>
+            <td><span class="badge" style="background:#d32f2f">High</span></td>
+            <td>22.311246</td><td>87.311154</td>
+          </tr>
+          
+          <tr>
+            <td>img_01490.jpg</td>
+            <td><b style="color:#d32f2f">7/10</b></td>
+            <td><span class="badge" style="background:#d32f2f">High</span></td>
+            <td>22.317106</td><td>87.315604</td>
+          </tr>
+          
+          <tr>
+            <td>tt.jpg</td>
+            <td><b style="color:#f57c00">5/10</b></td>
+            <td><span class="badge" style="background:#f57c00">Medium</span></td>
+            <td>22.324507</td><td>87.30019</td>
+          </tr>
+          
+          <tr>
+            <td>img_01217.jpg</td>
+            <td><b style="color:#f57c00">5/10</b></td>
+            <td><span class="badge" style="background:#f57c00">Medium</span></td>
+            <td>22.310456</td><td>87.303024</td>
+          </tr>
+          
+          <tr>
+            <td>img_01217.jpg</td>
+            <td><b style="color:#f57c00">5/10</b></td>
+            <td><span class="badge" style="background:#f57c00">Medium</span></td>
+            <td>22.327841</td><td>87.320543</td>
+          </tr>
+          
+          <tr>
+            <td>tr.jpg</td>
+            <td><b style="color:#388e3c">1/10</b></td>
+            <td><span class="badge" style="background:#388e3c">Low</span></td>
+            <td>22.322208</td><td>87.304257</td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══ 5. HOTSPOT CLUSTERS ══ -->
+  <section>
+    <h2 class="sh">5. Hotspot Clusters</h2>
+    
+    <p style="font-size:12px;color:#757575;margin-bottom:16px">
+      Observations within 400m of each other are grouped.
+      6 cluster(s) identified.
+    </p>
+    <div class="cluster-grid">
+      
+      <div class="cluster-card" style="--cc:#d32f2f">
+        <div class="cc-header">
+          <div>
+            <div style="font-size:12px;color:#757575;font-weight:600;
+                        text-transform:uppercase;letter-spacing:.4px">
+              Cluster 1
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#d32f2f">
+              High &nbsp;(Max sev 8 | Avg 7.5)
+            </div>
+          </div>
+          <div class="cc-num">2</div>
+        </div>
+        <div style="font-size:12px;color:#757575">Centre: 22.315894, 87.316798</div>
+        <div style="font-size:12px;color:#555;margin-top:6px">IDs: img19.jpg, img_01490.jpg</div>
+        <div style="margin-top:10px">
+          <a href="https://www.google.com/maps?q=22.315894,87.316798"
+             target="_blank" style="font-size:11px">View cluster centre &rarr;</a>
+        </div>
+      </div>
+      
+      <div class="cluster-card" style="--cc:#d32f2f">
+        <div class="cc-header">
+          <div>
+            <div style="font-size:12px;color:#757575;font-weight:600;
+                        text-transform:uppercase;letter-spacing:.4px">
+              Cluster 2
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#d32f2f">
+              High &nbsp;(Max sev 8 | Avg 8.0)
+            </div>
+          </div>
+          <div class="cc-num">1</div>
+        </div>
+        <div style="font-size:12px;color:#757575">Centre: 22.311246, 87.311154</div>
+        <div style="font-size:12px;color:#555;margin-top:6px">IDs: ima12.webp</div>
+        <div style="margin-top:10px">
+          <a href="https://www.google.com/maps?q=22.311246,87.311154"
+             target="_blank" style="font-size:11px">View cluster centre &rarr;</a>
+        </div>
+      </div>
+      
+      <div class="cluster-card" style="--cc:#f57c00">
+        <div class="cc-header">
+          <div>
+            <div style="font-size:12px;color:#757575;font-weight:600;
+                        text-transform:uppercase;letter-spacing:.4px">
+              Cluster 3
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#f57c00">
+              Medium &nbsp;(Max sev 5 | Avg 5.0)
+            </div>
+          </div>
+          <div class="cc-num">1</div>
+        </div>
+        <div style="font-size:12px;color:#757575">Centre: 22.324507, 87.30019</div>
+        <div style="font-size:12px;color:#555;margin-top:6px">IDs: tt.jpg</div>
+        <div style="margin-top:10px">
+          <a href="https://www.google.com/maps?q=22.324507,87.30019"
+             target="_blank" style="font-size:11px">View cluster centre &rarr;</a>
+        </div>
+      </div>
+      
+      <div class="cluster-card" style="--cc:#f57c00">
+        <div class="cc-header">
+          <div>
+            <div style="font-size:12px;color:#757575;font-weight:600;
+                        text-transform:uppercase;letter-spacing:.4px">
+              Cluster 4
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#f57c00">
+              Medium &nbsp;(Max sev 5 | Avg 5.0)
+            </div>
+          </div>
+          <div class="cc-num">1</div>
+        </div>
+        <div style="font-size:12px;color:#757575">Centre: 22.310456, 87.303024</div>
+        <div style="font-size:12px;color:#555;margin-top:6px">IDs: img_01217.jpg</div>
+        <div style="margin-top:10px">
+          <a href="https://www.google.com/maps?q=22.310456,87.303024"
+             target="_blank" style="font-size:11px">View cluster centre &rarr;</a>
+        </div>
+      </div>
+      
+      <div class="cluster-card" style="--cc:#f57c00">
+        <div class="cc-header">
+          <div>
+            <div style="font-size:12px;color:#757575;font-weight:600;
+                        text-transform:uppercase;letter-spacing:.4px">
+              Cluster 5
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#f57c00">
+              Medium &nbsp;(Max sev 5 | Avg 5.0)
+            </div>
+          </div>
+          <div class="cc-num">1</div>
+        </div>
+        <div style="font-size:12px;color:#757575">Centre: 22.327841, 87.320543</div>
+        <div style="font-size:12px;color:#555;margin-top:6px">IDs: img_01217.jpg</div>
+        <div style="margin-top:10px">
+          <a href="https://www.google.com/maps?q=22.327841,87.320543"
+             target="_blank" style="font-size:11px">View cluster centre &rarr;</a>
+        </div>
+      </div>
+      
+      <div class="cluster-card" style="--cc:#388e3c">
+        <div class="cc-header">
+          <div>
+            <div style="font-size:12px;color:#757575;font-weight:600;
+                        text-transform:uppercase;letter-spacing:.4px">
+              Cluster 6
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#388e3c">
+              Low &nbsp;(Max sev 1 | Avg 1.0)
+            </div>
+          </div>
+          <div class="cc-num">1</div>
+        </div>
+        <div style="font-size:12px;color:#757575">Centre: 22.322208, 87.304257</div>
+        <div style="font-size:12px;color:#555;margin-top:6px">IDs: tr.jpg</div>
+        <div style="margin-top:10px">
+          <a href="https://www.google.com/maps?q=22.322208,87.304257"
+             target="_blank" style="font-size:11px">View cluster centre &rarr;</a>
+        </div>
+      </div>
+      
+    </div>
+    
+  </section>
+
+  <!-- ══ 6. ACTIONABLE TASK LIST ══ -->
+  <section>
+    <h2 class="sh">6. Actionable Task List</h2>
+    <p style="font-size:12px;color:#757575;margin-bottom:14px">
+      All 7 observations ranked by priority.
+      Emergency situations highlighted in red. Print and check off completed cleanups.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Observation ID</th><th>Severity</th><th>Classification</th>
+          <th>Caption</th><th>Detected Objects</th><th>GPS Coordinates</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr >
+          <td style="font-weight:700;color:#1565c0">1</td>
+          <td><b>img19.jpg</b></td>
+          <td>
+            <span class="sev-bar" style="color:#d32f2f">■■■■■■■■□□</span>
+            <b style="color:#d32f2f"> 8/10</b>
+          </td>
+          <td>
+            <span class="badge" style="background:#d32f2f">HIGH</span>
+            
+          </td>
+          <td style="font-size:12px;max-width:200px">polluted area with garbage piles and mountains of greenery</td>
+          <td style="font-size:12px">
+            Garbage Piles, Plastic Bottles
+          </td>
+          <td style="font-size:12px;white-space:nowrap">
+            
+            <a href="https://www.google.com/maps?q=22.314683,87.317991" target="_blank">22.314683, 87.317991</a>
+            
+          </td>
+          <td style="text-align:center;font-size:18px;color:#9e9e9e">☐</td>
+        </tr>
+        
+        <tr >
+          <td style="font-weight:700;color:#1565c0">2</td>
+          <td><b>ima12.webp</b></td>
+          <td>
+            <span class="sev-bar" style="color:#d32f2f">■■■■■■■■□□</span>
+            <b style="color:#d32f2f"> 8/10</b>
+          </td>
+          <td>
+            <span class="badge" style="background:#d32f2f">HIGH</span>
+            
+          </td>
+          <td style="font-size:12px;max-width:200px">large pile of trash across street</td>
+          <td style="font-size:12px">
+            Garbage Piles, Plastic Bottles
+          </td>
+          <td style="font-size:12px;white-space:nowrap">
+            
+            <a href="https://www.google.com/maps?q=22.311246,87.311154" target="_blank">22.311246, 87.311154</a>
+            
+          </td>
+          <td style="text-align:center;font-size:18px;color:#9e9e9e">☐</td>
+        </tr>
+        
+        <tr >
+          <td style="font-weight:700;color:#1565c0">3</td>
+          <td><b>img_01490.jpg</b></td>
+          <td>
+            <span class="sev-bar" style="color:#d32f2f">■■■■■■■□□□</span>
+            <b style="color:#d32f2f"> 7/10</b>
+          </td>
+          <td>
+            <span class="badge" style="background:#d32f2f">HIGH</span>
+            
+          </td>
+          <td style="font-size:12px;max-width:200px">large pile of plastic bottles and cardboard boxes scattered across field</td>
+          <td style="font-size:12px">
+            Plastic Bottles, Cardboard Boxes
+          </td>
+          <td style="font-size:12px;white-space:nowrap">
+            
+            <a href="https://www.google.com/maps?q=22.317106,87.315604" target="_blank">22.317106, 87.315604</a>
+            
+          </td>
+          <td style="text-align:center;font-size:18px;color:#9e9e9e">☐</td>
+        </tr>
+        
+        <tr >
+          <td style="font-weight:700;color:#1565c0">4</td>
+          <td><b>tt.jpg</b></td>
+          <td>
+            <span class="sev-bar" style="color:#f57c00">■■■■■□□□□□</span>
+            <b style="color:#f57c00"> 5/10</b>
+          </td>
+          <td>
+            <span class="badge" style="background:#f57c00">MEDIUM</span>
+            
+          </td>
+          <td style="font-size:12px;max-width:200px">large piles of rubble and debris near construction site</td>
+          <td style="font-size:12px">
+            Rubble, Construction Site
+          </td>
+          <td style="font-size:12px;white-space:nowrap">
+            
+            <a href="https://www.google.com/maps?q=22.324507,87.30019" target="_blank">22.324507, 87.30019</a>
+            
+          </td>
+          <td style="text-align:center;font-size:18px;color:#9e9e9e">☐</td>
+        </tr>
+        
+        <tr >
+          <td style="font-weight:700;color:#1565c0">5</td>
+          <td><b>img_01217.jpg</b></td>
+          <td>
+            <span class="sev-bar" style="color:#f57c00">■■■■■□□□□□</span>
+            <b style="color:#f57c00"> 5/10</b>
+          </td>
+          <td>
+            <span class="badge" style="background:#f57c00">MEDIUM</span>
+            
+          </td>
+          <td style="font-size:12px;max-width:200px">large pile of rubble and debris near construction site</td>
+          <td style="font-size:12px">
+            Rubble, Construction Site
+          </td>
+          <td style="font-size:12px;white-space:nowrap">
+            
+            <a href="https://www.google.com/maps?q=22.310456,87.303024" target="_blank">22.310456, 87.303024</a>
+            
+          </td>
+          <td style="text-align:center;font-size:18px;color:#9e9e9e">☐</td>
+        </tr>
+        
+        <tr >
+          <td style="font-weight:700;color:#1565c0">6</td>
+          <td><b>img_01217.jpg</b></td>
+          <td>
+            <span class="sev-bar" style="color:#f57c00">■■■■■□□□□□</span>
+            <b style="color:#f57c00"> 5/10</b>
+          </td>
+          <td>
+            <span class="badge" style="background:#f57c00">MEDIUM</span>
+            
+          </td>
+          <td style="font-size:12px;max-width:200px">large pile of rubble and debris near construction site</td>
+          <td style="font-size:12px">
+            Rubble, Construction Site
+          </td>
+          <td style="font-size:12px;white-space:nowrap">
+            
+            <a href="https://www.google.com/maps?q=22.327841,87.320543" target="_blank">22.327841, 87.320543</a>
+            
+          </td>
+          <td style="text-align:center;font-size:18px;color:#9e9e9e">☐</td>
+        </tr>
+        
+        <tr style="background-color:#f1f8e9">
+          <td style="font-weight:700;color:#1565c0">7</td>
+          <td><b>tr.jpg</b></td>
+          <td>
+            <span class="sev-bar" style="color:#388e3c">■□□□□□□□□□</span>
+            <b style="color:#388e3c"> 1/10</b>
+          </td>
+          <td>
+            <span class="badge" style="background:#388e3c">LOW</span>
+            <span class="badge badge-clean" style="margin-left:4px">CLEAN</span>
+          </td>
+          <td style="font-size:12px;max-width:200px">forest surrounded by greenery</td>
+          <td style="font-size:12px">
+            Trash Piles
+          </td>
+          <td style="font-size:12px;white-space:nowrap">
+            
+            <a href="https://www.google.com/maps?q=22.322208,87.304257" target="_blank">22.322208, 87.304257</a>
+            
+          </td>
+          <td style="text-align:center;font-size:18px;color:#9e9e9e">☐</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══ 7. OBSERVATION CARDS ══ -->
+  <section>
+    <h2 class="sh">7. Detailed Observation Records</h2>
+    <p style="font-size:12px;color:#757575;margin-bottom:18px">
+      Per-image breakdown including Qwen-generated summaries and detected objects.
+      Clean frames are marked in green.
+    </p>
+    <div class="obs-grid">
+      
+      <div class="obs-card "
+           style="--oc:#d32f2f">
+        <div class="obs-rank">#1</div>
+        <div class="obs-id">img19.jpg</div>
+        <div class="obs-ts">18 Mar 2026, 10:16
+          
+          &nbsp;·&nbsp; <a href="https://www.google.com/maps?q=22.314683,87.317991" target="_blank" style="font-size:11px">
+            22.314683, 87.317991</a>
+          
+        </div>
+
+        <!-- Severity bar -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="badge" style="background:#d32f2f">HIGH</span>
+          <div class="sev-prog-wrap" style="flex:1">
+            <div class="sev-prog-fill" style="width:80%;background:#d32f2f"></div>
+          </div>
+          <b style="color:#d32f2f;font-size:13px">8/10</b>
+        </div>
+
+        <!-- Caption -->
+        
+        <div class="obs-caption">polluted area with garbage piles and mountains of greenery</div>
+        
+
+        <!-- Summary (Qwen-generated) -->
+        
+        <div class="obs-summary ">
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;
+                letter-spacing:.3px;opacity:.7">
+            Qwen analysis
+          </span><br>
+          drone observation: polluted industrial site with mountains of waste and piles of garbage.
+        </div>
+        
+
+        <!-- Object tags -->
+        
+        <div style="margin-bottom:6px">
+          
+          <span class="tag">Garbage Piles</span>
+          
+          <span class="tag">Plastic Bottles</span>
+          
+        </div>
+        
+
+        
+      </div>
+      
+      <div class="obs-card "
+           style="--oc:#d32f2f">
+        <div class="obs-rank">#2</div>
+        <div class="obs-id">ima12.webp</div>
+        <div class="obs-ts">18 Mar 2026, 10:26
+          
+          &nbsp;·&nbsp; <a href="https://www.google.com/maps?q=22.311246,87.311154" target="_blank" style="font-size:11px">
+            22.311246, 87.311154</a>
+          
+        </div>
+
+        <!-- Severity bar -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="badge" style="background:#d32f2f">HIGH</span>
+          <div class="sev-prog-wrap" style="flex:1">
+            <div class="sev-prog-fill" style="width:80%;background:#d32f2f"></div>
+          </div>
+          <b style="color:#d32f2f;font-size:13px">8/10</b>
+        </div>
+
+        <!-- Caption -->
+        
+        <div class="obs-caption">large pile of trash across street</div>
+        
+
+        <!-- Summary (Qwen-generated) -->
+        
+        <div class="obs-summary ">
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;
+                letter-spacing:.3px;opacity:.7">
+            Qwen analysis
+          </span><br>
+          large pile of trash including plastic bags and cardboard boxes scattered across street near construction site
+        </div>
+        
+
+        <!-- Object tags -->
+        
+        <div style="margin-bottom:6px">
+          
+          <span class="tag">Garbage Piles</span>
+          
+          <span class="tag">Plastic Bottles</span>
+          
+        </div>
+        
+
+        
+      </div>
+      
+      <div class="obs-card "
+           style="--oc:#d32f2f">
+        <div class="obs-rank">#3</div>
+        <div class="obs-id">img_01490.jpg</div>
+        <div class="obs-ts">18 Mar 2026, 10:36
+          
+          &nbsp;·&nbsp; <a href="https://www.google.com/maps?q=22.317106,87.315604" target="_blank" style="font-size:11px">
+            22.317106, 87.315604</a>
+          
+        </div>
+
+        <!-- Severity bar -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="badge" style="background:#d32f2f">HIGH</span>
+          <div class="sev-prog-wrap" style="flex:1">
+            <div class="sev-prog-fill" style="width:70%;background:#d32f2f"></div>
+          </div>
+          <b style="color:#d32f2f;font-size:13px">7/10</b>
+        </div>
+
+        <!-- Caption -->
+        
+        <div class="obs-caption">large pile of plastic bottles and cardboard boxes scattered across field</div>
+        
+
+        <!-- Summary (Qwen-generated) -->
+        
+        <div class="obs-summary ">
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;
+                letter-spacing:.3px;opacity:.7">
+            Qwen analysis
+          </span><br>
+          an aerial view of a green field with scattered debris and waste materials including plastic bottles, surrounded by similar vegetation.
+        </div>
+        
+
+        <!-- Object tags -->
+        
+        <div style="margin-bottom:6px">
+          
+          <span class="tag">Plastic Bottles</span>
+          
+          <span class="tag">Cardboard Boxes</span>
+          
+        </div>
+        
+
+        
+      </div>
+      
+      <div class="obs-card "
+           style="--oc:#f57c00">
+        <div class="obs-rank">#4</div>
+        <div class="obs-id">tt.jpg</div>
+        <div class="obs-ts">18 Mar 2026, 10:41
+          
+          &nbsp;·&nbsp; <a href="https://www.google.com/maps?q=22.324507,87.30019" target="_blank" style="font-size:11px">
+            22.324507, 87.30019</a>
+          
+        </div>
+
+        <!-- Severity bar -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="badge" style="background:#f57c00">MEDIUM</span>
+          <div class="sev-prog-wrap" style="flex:1">
+            <div class="sev-prog-fill" style="width:50%;background:#f57c00"></div>
+          </div>
+          <b style="color:#f57c00;font-size:13px">5/10</b>
+        </div>
+
+        <!-- Caption -->
+        
+        <div class="obs-caption">large piles of rubble and debris near construction site</div>
+        
+
+        <!-- Summary (Qwen-generated) -->
+        
+        <div class="obs-summary ">
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;
+                letter-spacing:.3px;opacity:.7">
+            Qwen analysis
+          </span><br>
+          large piles of rubble and debris scattered across the construction site near riverbanks.
+        </div>
+        
+
+        <!-- Object tags -->
+        
+        <div style="margin-bottom:6px">
+          
+          <span class="tag">Rubble</span>
+          
+          <span class="tag">Construction Site</span>
+          
+        </div>
+        
+
+        
+      </div>
+      
+      <div class="obs-card "
+           style="--oc:#f57c00">
+        <div class="obs-rank">#5</div>
+        <div class="obs-id">img_01217.jpg</div>
+        <div class="obs-ts">23 Mar 2026, 18:30
+          
+          &nbsp;·&nbsp; <a href="https://www.google.com/maps?q=22.310456,87.303024" target="_blank" style="font-size:11px">
+            22.310456, 87.303024</a>
+          
+        </div>
+
+        <!-- Severity bar -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="badge" style="background:#f57c00">MEDIUM</span>
+          <div class="sev-prog-wrap" style="flex:1">
+            <div class="sev-prog-fill" style="width:50%;background:#f57c00"></div>
+          </div>
+          <b style="color:#f57c00;font-size:13px">5/10</b>
+        </div>
+
+        <!-- Caption -->
+        
+        <div class="obs-caption">large pile of rubble and debris near construction site</div>
+        
+
+        <!-- Summary (Qwen-generated) -->
+        
+        <div class="obs-summary ">
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;
+                letter-spacing:.3px;opacity:.7">
+            Qwen analysis
+          </span><br>
+          large piles of rubble and debris scattered across the construction site near greenery.
+        </div>
+        
+
+        <!-- Object tags -->
+        
+        <div style="margin-bottom:6px">
+          
+          <span class="tag">Rubble</span>
+          
+          <span class="tag">Construction Site</span>
+          
+        </div>
+        
+
+        
+      </div>
+      
+      <div class="obs-card "
+           style="--oc:#f57c00">
+        <div class="obs-rank">#6</div>
+        <div class="obs-id">img_01217.jpg</div>
+        <div class="obs-ts">23 Mar 2026, 18:43
+          
+          &nbsp;·&nbsp; <a href="https://www.google.com/maps?q=22.327841,87.320543" target="_blank" style="font-size:11px">
+            22.327841, 87.320543</a>
+          
+        </div>
+
+        <!-- Severity bar -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="badge" style="background:#f57c00">MEDIUM</span>
+          <div class="sev-prog-wrap" style="flex:1">
+            <div class="sev-prog-fill" style="width:50%;background:#f57c00"></div>
+          </div>
+          <b style="color:#f57c00;font-size:13px">5/10</b>
+        </div>
+
+        <!-- Caption -->
+        
+        <div class="obs-caption">large pile of rubble and debris near construction site</div>
+        
+
+        <!-- Summary (Qwen-generated) -->
+        
+        <div class="obs-summary ">
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;
+                letter-spacing:.3px;opacity:.7">
+            Qwen analysis
+          </span><br>
+          an aerial view of a construction site with large piles of rubble and debris scattered across the ground, surrounded by greenery.
+        </div>
+        
+
+        <!-- Object tags -->
+        
+        <div style="margin-bottom:6px">
+          
+          <span class="tag">Rubble</span>
+          
+          <span class="tag">Construction Site</span>
+          
+        </div>
+        
+
+        
+      </div>
+      
+      <div class="obs-card clean-card"
+           style="--oc:#388e3c">
+        <div class="obs-rank">#7</div>
+        <div class="obs-id">tr.jpg</div>
+        <div class="obs-ts">18 Mar 2026, 10:32
+          
+          &nbsp;·&nbsp; <a href="https://www.google.com/maps?q=22.322208,87.304257" target="_blank" style="font-size:11px">
+            22.322208, 87.304257</a>
+          
+        </div>
+
+        <!-- Severity bar -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="badge" style="background:#388e3c">LOW</span>
+          <div class="sev-prog-wrap" style="flex:1">
+            <div class="sev-prog-fill" style="width:10%;background:#388e3c"></div>
+          </div>
+          <b style="color:#388e3c;font-size:13px">1/10</b>
+        </div>
+
+        <!-- Caption -->
+        
+        <div class="obs-caption">forest surrounded by greenery</div>
+        
+
+        <!-- Summary (Qwen-generated) -->
+        
+        <div class="obs-summary clean-summary">
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;
+                letter-spacing:.3px;opacity:.7">
+            Clean frame
+          </span><br>
+          large piles of trash including plastic bags and cardboard boxes are scattered across the forested area near construction sites.
+        </div>
+        
+
+        <!-- Object tags -->
+        
+        <div style="margin-bottom:6px">
+          
+          <span class="tag">Trash Piles</span>
+          
+        </div>
+        
+
+        
+      </div>
+      
+    </div>
+  </section>
+
+  <!-- ══ 8. DAILY WASTE TREND ══ -->
+  
+  <section>
+    <h2 class="sh">8. Daily Waste Trend</h2>
+    
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Scans</th><th>Avg Severity</th><th>Activity</th></tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>2026-03-18</td>
+          <td><b>5</b></td>
+          <td style="color:#f57c00
+                            ;font-weight:600">5.8</td>
+          <td>
+            <div class="trend-bar-wrap">
+              <div class="trend-bar"
+                   style="width:100.0%;
+                          background:#f57c00">
+              </div>
+            </div>
+            <span style="font-size:11px;margin-left:8px;color:#757575">
+              5 scans
+            </span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td>2026-03-23</td>
+          <td><b>2</b></td>
+          <td style="color:#f57c00
+                            ;font-weight:600">5.0</td>
+          <td>
+            <div class="trend-bar-wrap">
+              <div class="trend-bar"
+                   style="width:40.0%;
+                          background:#f57c00">
+              </div>
+            </div>
+            <span style="font-size:11px;margin-left:8px;color:#757575">
+              2 scans
+            </span>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </section>
+  
+
+</div>
+
+<!-- ══ FOOTER ══ -->
+<div class="report-footer">
+  Drone Waste Surveillance System &nbsp;&mdash;&nbsp;
+  IIT Kharagpur &nbsp;&mdash;&nbsp;
+  Generated 23 March 2026, 20:06 &nbsp;&mdash;&nbsp;
+  7 observations &nbsp;&mdash;&nbsp;
+  Coverage: 18 Mar 2026 to 23 Mar 2026
+</div>
+
+</body>
+</html>
